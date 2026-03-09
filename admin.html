@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>QueueFlow — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F4F1EC;--surface:#FFF;--border:#E2DDD6;--text:#1A1714;--sub:#5C5753;--muted:#9E9890;
+    --accent:#C8502A;--accent-light:#FDF0EB;--accent2:#2A7A6F;--accent2-light:#EBF7F5;
+    --wa:#25D366;--wa-light:#E8FFF1;--wa-dark:#128C7E;
+    --shadow:0 2px 12px rgba(26,23,20,.08);--shadow-lg:0 8px 32px rgba(26,23,20,.12);
+    --radius:14px;--radius-sm:8px}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--surface);
+    border-bottom:1px solid var(--border);height:56px;display:flex;align-items:center;
+    justify-content:space-between;padding:0 32px;box-shadow:var(--shadow)}
+  .logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;letter-spacing:-.5px}
+  .logo span{color:var(--accent)}
+  .nav-links{display:flex;gap:6px}
+  .nav-link{padding:6px 15px;border-radius:20px;font-size:12px;font-weight:600;
+    border:1px solid var(--border);cursor:pointer;text-decoration:none;
+    color:var(--sub);background:transparent;transition:all .18s;font-family:'Outfit',sans-serif}
+  .nav-link:hover{background:var(--bg)}
+  .nav-link.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .nav-right{display:flex;gap:14px;align-items:center}
+  .nav-stat{text-align:center;font-size:11px;color:var(--muted)}
+  .nav-stat .val{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;display:block}
+  #ws-status{font-size:11px;font-weight:700;padding:4px 11px;border-radius:20px;border:1px solid transparent}
+  .page{max-width:1000px;margin:0 auto;padding:36px 32px;padding-top:92px}
+  .section-label{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:14px;font-family:'Syne',sans-serif}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow)}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 20px;
+    border-radius:20px;font-size:12px;font-weight:700;border:1px solid var(--border);
+    cursor:pointer;transition:all .18s;font-family:'Outfit',sans-serif;background:var(--surface);color:var(--sub)}
+  .btn:hover{border-color:var(--text);color:var(--text)}
+  .btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn-primary:hover{background:#b03e1a;color:#fff}
+  .btn-sm{padding:5px 14px;font-size:11px;border-radius:16px}
+  .page-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:36px}
+  .page-header h1{font-family:'Syne',sans-serif;font-size:28px;font-weight:800}
+  .eyebrow{font-size:10px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;font-weight:700;margin-bottom:4px}
+  .big-count{font-family:'JetBrains Mono',monospace;font-size:42px;font-weight:700;color:var(--accent);line-height:1}
+  .big-count-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:2px}
+  .flex-between{display:flex;justify-content:space-between;align-items:center}
+  .flex{display:flex}.gap-8{gap:8px}.mt-8{margin-top:8px}.mb-16{margin-bottom:16px}.mb-28{margin-bottom:28px}
+  .hidden{display:none!important}
+  .ticket-btn{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);
+    padding:22px;cursor:pointer;text-align:left;transition:all .2s;box-shadow:var(--shadow);width:100%}
+  .ticket-btn:hover{border-color:var(--accent);box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+  .ticket-btn .prefix{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;margin-bottom:4px}
+  .ticket-btn .label{font-size:15px;font-weight:600}
+  .ticket-btn .meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--muted)}
+  .queue-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;
+    border-radius:var(--radius-sm);margin-bottom:6px;background:var(--bg);
+    font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600}
+  .queue-row.first{border-left:3px solid currentColor}
+  .queue-row .row-right{display:flex;gap:10px;align-items:center;font-family:'Outfit',sans-serif;font-size:11px;color:var(--muted);font-weight:400}
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+  .step-btn{width:30px;height:30px;border-radius:7px;border:1px solid var(--border);background:var(--bg);
+    cursor:pointer;font-size:16px;font-weight:700;color:var(--sub);display:flex;align-items:center;justify-content:center;transition:all .15s}
+  .step-btn:hover{border-color:var(--accent);color:var(--accent)}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  input[type=number]{width:64px;text-align:center;padding:6px 4px;border:1px solid var(--border);
+    border-radius:8px;font-size:18px;font-weight:800;background:var(--bg);
+    font-family:'JetBrains Mono',monospace;color:var(--text);outline:none}
+  .wa-log-entry{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--border)}
+  .wa-log-entry:last-child{border-bottom:none}
+  .wa-log-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .wa-log-body{flex:1;min-width:0}
+  .wa-log-top{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+  .wa-log-num{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700}
+  .wa-log-meta{font-size:11px;color:var(--muted)}
+  .wa-open-link{font-size:11px;padding:4px 12px;border-radius:8px;background:var(--wa-light);color:var(--wa-dark);text-decoration:none;font-weight:700;border:1px solid #25D36630;white-space:nowrap}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,23,20,.4);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+  .modal-overlay.open{display:flex}
+  .modal{background:var(--surface);border-radius:20px;padding:36px;width:420px;max-width:95vw;box-shadow:var(--shadow-lg);animation:modalIn .2s ease}
+  @keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+  .modal-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px}
+  .modal-sub{font-size:13px;color:var(--muted);margin-bottom:24px}
+  .modal label{display:block;font-size:12px;font-weight:600;color:var(--sub);margin-bottom:7px}
+  .modal .field{margin-bottom:20px}
+  .modal input[type=tel],.modal input[type=text]{width:100%;padding:11px 14px;border:1.5px solid var(--border);
+    border-radius:10px;font-size:15px;font-weight:500;outline:none;transition:border .18s;
+    color:var(--text);background:var(--bg);font-family:'Outfit',sans-serif}
+  .modal input:focus{border-color:var(--accent);background:#fff}
+  .pax-grid{display:flex;gap:8px;flex-wrap:wrap}
+  .pax-btn{width:40px;height:40px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg);font-size:14px;font-weight:700;cursor:pointer;transition:all .15s;color:var(--sub)}
+  .phone-wrap{position:relative}
+  .phone-prefix{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted);font-weight:600;pointer-events:none}
+  .phone-wrap input{padding-left:46px}
+  .phone-wrap input.has-value{border-color:var(--wa);background:var(--wa-light)}
+  .wa-hint{display:flex;align-items:center;gap:5px;font-size:11px;margin-top:6px}
+  .modal-actions{display:flex;gap:10px;margin-top:8px}
+  .modal-actions .btn{flex:1;padding:13px;border-radius:10px;font-size:14px;justify-content:center}
+  @media(max-width:600px){.grid-2{grid-template-columns:1fr}.page{padding:24px 16px;padding-top:80px}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">Queue<span>Flow</span></div>
+  <div class="nav-links">
+    <span class="nav-link active">Admin</span>
+    <a class="nav-link" href="/display">Display Board</a>
+    <a class="nav-link" href="/staff">Staff Counter</a>
+  </div>
+  <div class="nav-right">
+    <div id="ws-status">Connecting…</div>
+    <div class="nav-stat" style="color:#C8502A"><span class="val" id="nav-dine">0</span>Dine In</div>
+    <div class="nav-stat" style="color:#2A7A6F"><span class="val" id="nav-takeaway">0</span>Takeaway</div>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <div><div class="eyebrow">Queue Management</div><h1>Admin Panel</h1></div>
+    <div style="text-align:right">
+      <div class="big-count" id="admin-total">0</div>
+      <div class="big-count-label">Total Waiting</div>
+    </div>
+  </div>
+
+  <!-- Restaurant Name -->
+  <div class="mb-28">
+    <div class="flex-between mb-16">
+      <div class="section-label" style="margin-bottom:0">Restaurant Name</div>
+      <button class="btn btn-sm" id="btn-edit-name" onclick="toggleEditName()">Edit Name</button>
+    </div>
+    <div class="card" style="padding:18px 22px">
+      <div id="name-display" class="flex gap-8" style="align-items:center">
+        <span style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800" id="name-display-text">🍽 My Restaurant</span>
+      </div>
+      <div id="name-edit" class="hidden">
+        <input type="text" id="restaurant-name-input" placeholder="e.g. Nasi Kandar Pelita"
+          style="width:100%;padding:10px 14px;border:1.5px solid var(--accent);border-radius:9px;
+          font-size:18px;font-weight:700;font-family:'Syne',sans-serif;outline:none;background:#FDF0EB;color:var(--text)"
+          onkeydown="if(event.key==='Enter')saveName();if(event.key==='Escape')toggleEditName()">
+        <div class="flex gap-8 mt-8">
+          <button class="btn btn-sm" onclick="toggleEditName()">Cancel</button>
+          <button class="btn btn-sm btn-primary" onclick="saveName()">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wait Time Settings -->
+  <div class="mb-28">
+    <div class="flex-between mb-16">
+      <div class="section-label" style="margin-bottom:2px">Avg. Service Time per Category</div>
+      <button class="btn btn-sm" id="btn-edit-wait" onclick="toggleEditWait()">Edit Times</button>
+    </div>
+    <div class="grid-2">
+      <div class="card" style="padding:18px 20px">
+        <div class="flex-between mb-16"><span style="font-size:13px;font-weight:700;color:#C8502A">Dine In</span><span class="badge hidden" id="wait-badge-dine" style="background:#FDF0EB;color:#C8502A;border:1px solid #C8502A30"></span></div>
+        <div id="wait-view-dine"><div class="flex gap-8" style="align-items:baseline"><span style="font-family:'JetBrains Mono',monospace;font-size:34px;font-weight:700;color:#C8502A" id="wait-display-dine">12</span><span style="font-size:14px;color:var(--muted)">min / customer</span></div><div style="font-size:11px;color:var(--muted);margin-top:6px" id="wait-meta-dine">0 waiting</div></div>
+        <div id="wait-edit-dine" class="hidden"><div style="font-size:11px;color:var(--muted);margin-bottom:8px">Minutes per customer</div><div class="flex gap-8" style="align-items:center;margin-bottom:10px"><button class="step-btn" onclick="adjustWait('dine',-1)">−</button><input type="number" id="wait-input-dine" min="1" max="120" value="12" style="border-color:#C8502A44;background:#FDF0EB;color:#C8502A"><button class="step-btn" onclick="adjustWait('dine',1)">+</button><span style="font-size:12px;color:var(--muted)">min</span></div><input type="range" min="1" max="60" value="12" id="wait-range-dine" oninput="syncWaitRange('dine')" style="accent-color:#C8502A"><div class="flex-between" style="font-size:10px;color:var(--muted)"><span>1m</span><span>60m</span></div></div>
+      </div>
+      <div class="card" style="padding:18px 20px">
+        <div class="flex-between mb-16"><span style="font-size:13px;font-weight:700;color:#2A7A6F">Takeaway</span><span class="badge hidden" id="wait-badge-takeaway" style="background:#EBF7F5;color:#2A7A6F;border:1px solid #2A7A6F30"></span></div>
+        <div id="wait-view-takeaway"><div class="flex gap-8" style="align-items:baseline"><span style="font-family:'JetBrains Mono',monospace;font-size:34px;font-weight:700;color:#2A7A6F" id="wait-display-takeaway">5</span><span style="font-size:14px;color:var(--muted)">min / customer</span></div><div style="font-size:11px;color:var(--muted);margin-top:6px" id="wait-meta-takeaway">0 waiting</div></div>
+        <div id="wait-edit-takeaway" class="hidden"><div style="font-size:11px;color:var(--muted);margin-bottom:8px">Minutes per customer</div><div class="flex gap-8" style="align-items:center;margin-bottom:10px"><button class="step-btn" onclick="adjustWait('takeaway',-1)">−</button><input type="number" id="wait-input-takeaway" min="1" max="120" value="5" style="border-color:#2A7A6F44;background:#EBF7F5;color:#2A7A6F"><button class="step-btn" onclick="adjustWait('takeaway',1)">+</button><span style="font-size:12px;color:var(--muted)">min</span></div><input type="range" min="1" max="60" value="5" id="wait-range-takeaway" oninput="syncWaitRange('takeaway')" style="accent-color:#2A7A6F"><div class="flex-between" style="font-size:10px;color:var(--muted)"><span>1m</span><span>60m</span></div></div>
+      </div>
+    </div>
+    <div id="wait-edit-actions" class="hidden flex gap-8 mt-8">
+      <button class="btn btn-sm" onclick="cancelEditWait()">Cancel</button>
+      <button class="btn btn-sm btn-primary" onclick="saveWait()">Save</button>
+    </div>
+  </div>
+
+  <!-- Issue Tickets -->
+  <div class="mb-28">
+    <div class="section-label">Issue New Ticket</div>
+    <div class="grid-2">
+      <button class="ticket-btn" onclick="openModal('dine')">
+        <div class="prefix" style="color:#C8502A">D###</div><div class="label">Dine In</div>
+        <div class="meta"><span id="issue-waiting-dine">0 waiting</span><span style="color:#C8502A;font-weight:600" id="issue-wait-dine"></span></div>
+      </button>
+      <button class="ticket-btn" onclick="openModal('takeaway')">
+        <div class="prefix" style="color:#2A7A6F">T###</div><div class="label">Takeaway</div>
+        <div class="meta"><span id="issue-waiting-takeaway">0 waiting</span><span style="color:#2A7A6F;font-weight:600" id="issue-wait-takeaway"></span></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Live Queues -->
+  <div class="mb-28">
+    <div class="section-label">Live Queues</div>
+    <div class="grid-2">
+      <div class="card" style="padding:18px"><div class="flex-between" style="margin-bottom:14px"><span style="font-size:13px;font-weight:700;color:#C8502A">Dine In</span><span style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700" id="lq-count-dine">0</span></div><div id="lq-rows-dine"><div style="font-size:12px;color:var(--muted);text-align:center;padding:10px 0">Empty</div></div></div>
+      <div class="card" style="padding:18px"><div class="flex-between" style="margin-bottom:14px"><span style="font-size:13px;font-weight:700;color:#2A7A6F">Takeaway</span><span style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700" id="lq-count-takeaway">0</span></div><div id="lq-rows-takeaway"><div style="font-size:12px;color:var(--muted);text-align:center;padding:10px 0">Empty</div></div></div>
+    </div>
+  </div>
+
+  <!-- WA Log -->
+  <div id="wa-log-section" class="hidden mb-28">
+    <div class="flex-between mb-16"><div class="section-label" style="margin-bottom:0">WhatsApp Log</div><button class="btn btn-sm" onclick="toggleWaLog()">Hide</button></div>
+    <div class="card" style="padding:0;overflow:hidden;max-height:280px;overflow-y:auto" id="wa-log-list"></div>
+  </div>
+
+  <!-- Completed -->
+  <div><div class="section-label">Recently Served</div><div id="completed-chips" style="display:flex;gap:8px;flex-wrap:wrap"><div style="font-size:12px;color:var(--muted)">None yet</div></div></div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div style="font-size:10px;letter-spacing:3px;font-weight:700;text-transform:uppercase;font-family:'Syne',sans-serif;margin-bottom:4px" id="modal-cat-label"></div>
+    <div class="modal-title">Issue New Ticket</div>
+    <div class="modal-sub" id="modal-sub"></div>
+    <div class="field"><label>Number of guests</label><div class="pax-grid"><button class="pax-btn active" data-pax="1" onclick="selectPax(1)">1</button><button class="pax-btn" data-pax="2" onclick="selectPax(2)">2</button><button class="pax-btn" data-pax="3" onclick="selectPax(3)">3</button><button class="pax-btn" data-pax="4" onclick="selectPax(4)">4</button><button class="pax-btn" data-pax="5" onclick="selectPax(5)">5</button><button class="pax-btn" data-pax="6" onclick="selectPax(6)">6</button></div></div>
+    <div class="field">
+      <label>WhatsApp <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+      <div class="phone-wrap"><span class="phone-prefix">+60</span><input type="tel" id="modal-phone" placeholder="12-345 6789" oninput="onPhoneInput()"></div>
+      <div class="wa-hint" id="modal-wa-on" style="color:var(--wa-dark);display:none"><svg width="12" height="12" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> Customer will receive WA notification</div>
+      <div class="wa-hint" id="modal-wa-off" style="color:var(--muted)">Leave blank to skip WA</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmIssue()" id="modal-confirm-btn" style="flex:2">Issue Ticket</button>
+    </div>
+  </div>
+</div>
+
+<script src="/shared.js"></script>
+<script>
+let modalCat='dine', modalPax=1, editingName=false, editingWait=false, waLogVisible=false;
+
+function render() {
+  document.getElementById('nav-dine').textContent     = state.queues.dine.length;
+  document.getElementById('nav-takeaway').textContent = state.queues.takeaway.length;
+  document.getElementById('admin-total').textContent  = state.queues.dine.length + state.queues.takeaway.length;
+  document.getElementById('name-display-text').textContent = '🍽 ' + state.restaurantName;
+
+  ['dine','takeaway'].forEach(c => {
+    const q=state.queues[c], cat=CAT[c];
+    const w=estimateWait(0,state.activeCounters,state.waitSettings[c]);
+    document.getElementById(`wait-display-${c}`).textContent = state.waitSettings[c];
+    document.getElementById(`wait-meta-${c}`).textContent    = `${q.length} waiting · ${state.activeCounters} counter`;
+    const badge=document.getElementById(`wait-badge-${c}`);
+    if(q.length>0&&w!==null){badge.classList.remove('hidden');badge.textContent=`~${w}m next`;}else badge.classList.add('hidden');
+    document.getElementById(`issue-waiting-${c}`).textContent = `${q.length} waiting`;
+    const estW=estimateWait(q.length,state.activeCounters,state.waitSettings[c]);
+    document.getElementById(`issue-wait-${c}`).textContent = estW!==null?`~${estW}m wait`:'';
+    document.getElementById(`lq-count-${c}`).textContent = q.length;
+    const rows=document.getElementById(`lq-rows-${c}`);
+    if(q.length===0){rows.innerHTML=`<div style="font-size:12px;color:var(--muted);text-align:center;padding:10px 0">Empty</div>`;return;}
+    rows.innerHTML=q.slice(0,5).map((t,i)=>{const wt=estimateWait(i,state.activeCounters,state.waitSettings[c]);
+      return `<div class="queue-row${i===0?' first':''}" style="${i===0?`color:${cat.color};background:${cat.light}`:''}"><span>${t.number}</span><div class="row-right">${t.phone?WA_SVG:''}<span>~${wt}m</span><span>${t.pax} pax</span></div></div>`;
+    }).join('')+(q.length>5?`<div style="font-size:11px;color:var(--muted);text-align:center;padding:4px">+${q.length-5} more</div>`:'');
+  });
+
+  if(waLogVisible&&state.waLog.length>0){
+    const tm={called:{bg:'#FDF0EB',color:'#C8502A',lbl:'Called'},upcoming:{bg:'#EBF7F5',color:'#2A7A6F',lbl:'Up Next'},recall:{bg:'#FDF6E3',color:'#A07830',lbl:'Recall'}};
+    document.getElementById('wa-log-list').innerHTML=state.waLog.map(e=>{const t=tm[e.type]||{bg:'#f5f5f5',color:'#999',lbl:e.type};
+      return `<div class="wa-log-entry"><div class="wa-log-icon" style="background:${t.bg};color:${t.color}">${WA_SVG}</div><div class="wa-log-body"><div class="wa-log-top"><span class="wa-log-num">${e.ticket}</span><span class="badge" style="background:${t.bg};color:${t.color}">${t.lbl}</span></div><div class="wa-log-meta">${e.phone} · ${new Date(e.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div></div><a class="wa-open-link" href="${e.link}" target="_blank" rel="noopener">Open WA</a></div>`;
+    }).join('');
+  }
+
+  const chips=document.getElementById('completed-chips');
+  chips.innerHTML=state.completed.length===0?`<div style="font-size:12px;color:var(--muted)">None yet</div>`:
+    state.completed.slice(0,12).map(t=>`<div style="padding:4px 12px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;background:${t.skipped?'#FEF2F2':'var(--bg)'};color:${t.skipped?'#DC2626':'var(--muted)'};border:1px solid ${t.skipped?'#FECACA':'var(--border)'};text-decoration:${t.skipped?'line-through':'none'}">${t.number}</div>`).join('');
+}
+
+function toggleEditName(){editingName=!editingName;document.getElementById('name-display').classList.toggle('hidden',editingName);document.getElementById('name-edit').classList.toggle('hidden',!editingName);document.getElementById('btn-edit-name').textContent=editingName?'':'Edit Name';if(editingName){document.getElementById('restaurant-name-input').value=state.restaurantName;setTimeout(()=>document.getElementById('restaurant-name-input').focus(),50);}}
+function saveName(){state.restaurantName=document.getElementById('restaurant-name-input').value.trim()||'My Restaurant';saveSettings();toggleEditName();}
+function toggleEditWait(){editingWait=true;['dine','takeaway'].forEach(c=>{document.getElementById(`wait-view-${c}`).classList.add('hidden');document.getElementById(`wait-edit-${c}`).classList.remove('hidden');document.getElementById(`wait-input-${c}`).value=state.waitSettings[c];document.getElementById(`wait-range-${c}`).value=state.waitSettings[c];});document.getElementById('btn-edit-wait').classList.add('hidden');document.getElementById('wait-edit-actions').classList.remove('hidden');}
+function cancelEditWait(){editingWait=false;['dine','takeaway'].forEach(c=>{document.getElementById(`wait-view-${c}`).classList.remove('hidden');document.getElementById(`wait-edit-${c}`).classList.add('hidden');});document.getElementById('btn-edit-wait').classList.remove('hidden');document.getElementById('wait-edit-actions').classList.add('hidden');}
+function saveWait(){['dine','takeaway'].forEach(c=>{state.waitSettings[c]=Math.max(1,parseInt(document.getElementById('wait-input-'+c).value)||1);});saveSettings();cancelEditWait();}
+function adjustWait(cat,delta){const inp=document.getElementById(`wait-input-${cat}`),rng=document.getElementById(`wait-range-${cat}`);const val=Math.max(1,Math.min(120,(parseInt(inp.value)||1)+delta));inp.value=val;rng.value=val;}
+function syncWaitRange(cat){document.getElementById(`wait-input-${cat}`).value=document.getElementById(`wait-range-${cat}`).value;}
+function toggleWaLog(){waLogVisible=!waLogVisible;document.getElementById('wa-log-section').classList.toggle('hidden',!waLogVisible);render();}
+
+function openModal(catId){modalCat=catId;modalPax=1;document.getElementById('modal-overlay').classList.add('open');const cat=CAT[catId];document.getElementById('modal-cat-label').textContent=cat.label;document.getElementById('modal-cat-label').style.color=cat.color;document.getElementById('modal-confirm-btn').style.background=cat.color;document.getElementById('modal-phone').value='';document.getElementById('modal-phone').className='';document.getElementById('modal-wa-on').style.display='none';document.getElementById('modal-wa-off').style.display='';const q=state.queues[catId];const w=estimateWait(q.length,state.activeCounters,state.waitSettings[catId]);document.getElementById('modal-sub').textContent=`Position #${q.length+1}${w!==null?` · Est. wait: ~${w}m`:''}`;document.querySelectorAll('.pax-btn').forEach(b=>{const a=parseInt(b.dataset.pax)===1;b.classList.toggle('active',a);b.style.borderColor=a?cat.color:'';b.style.background=a?cat.light:'';b.style.color=a?cat.color:'';});setTimeout(()=>document.getElementById('modal-phone').focus(),100);}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');}
+function selectPax(n){modalPax=n;const cat=CAT[modalCat];document.querySelectorAll('.pax-btn').forEach(b=>{const a=parseInt(b.dataset.pax)===n;b.classList.toggle('active',a);b.style.borderColor=a?cat.color:'';b.style.background=a?cat.light:'';b.style.color=a?cat.color:'';});}
+function onPhoneInput(){const v=document.getElementById('modal-phone').value;document.getElementById('modal-phone').className=v?'has-value':'';document.getElementById('modal-wa-on').style.display=v?'':'none';document.getElementById('modal-wa-off').style.display=v?'none':'';}
+function confirmIssue(){issueTicket(modalCat,document.getElementById('modal-phone').value,modalPax);closeModal();}
+document.getElementById('modal-overlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+</body>
+</html>
